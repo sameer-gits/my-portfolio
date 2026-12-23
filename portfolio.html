@@ -59,7 +59,17 @@ svg.i{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-
 .tb{height:28px;padding:0 10px;border-radius:6px;color:var(--mute);font-size:12px}.tb.on{background:var(--chip);color:var(--ink);font-weight:500}.tb:hover{color:var(--ink)}
 .team{height:28px;padding:0 8px;border:1px solid var(--line);border-radius:6px}
 .vt{width:28px;height:28px;border-radius:6px;justify-content:center;color:var(--mute)}.vt.on{background:var(--chip);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:32px 24px}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:32px 24px}
+.card.wide{display:block;position:relative;animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(13,153,255,0);border-color:var(--line)}50%{box-shadow:0 0 0 1px #0d99ff,0 0 26px 2px rgba(13,153,255,.45),0 0 60px 6px rgba(167,92,255,.22);border-color:#0d99ff}}
+.card.wide:hover{animation:none;box-shadow:0 0 0 1px #0d99ff,0 0 30px 3px rgba(13,153,255,.5),0 0 64px 8px rgba(167,92,255,.25);border-color:#0d99ff}
+.card.wide .ov{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.5));opacity:0;transition:opacity .25s;z-index:3}
+.card.wide .ov span{background:#fff;color:#111;font-weight:600;font-size:15px;padding:10px 20px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);transform:translateY(6px);transition:transform .25s}
+.card.wide .ov i{font-style:normal}
+.card.wide:hover .ov{opacity:1}.card.wide:hover .ov span{transform:none}
+@media(prefers-reduced-motion:reduce){.card.wide{animation:none}}
+@media(hover:none){.card.wide .ov{display:none}}.card .ext{margin-left:auto;font-size:12px;font-weight:500;color:var(--blue);white-space:nowrap}
+@media(min-width:900px){.grid:not(.list) .card.wide{grid-column:span 2;grid-row:span 2;align-self:stretch;display:flex;flex-direction:column}.grid:not(.list) .card.wide .th{flex:1;height:auto;min-height:156px}}
 .card{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel);transition:box-shadow .15s}
 .card:hover{box-shadow:var(--shadow)}
 .th{height:156px;background:var(--chip);border-bottom:1px solid var(--line);padding:10px}
@@ -354,13 +364,15 @@ function thumb(file){const p=file.pages[0].f,b=bbox(p);let o='<svg viewBox="'+(b
  else o+='<rect x="'+f.x+'" y="'+f.y+'" width="'+f.w+'" height="'+f.h+'" fill="url(#g'+(f.g%6)+')"/>'+(f.k==='v'?'<circle cx="'+(f.x+f.w/2)+'" cy="'+(f.y+f.h/2)+'" r="'+Math.min(f.w,f.h)*.1+'" fill="#fff" opacity=".9"/>':'')});
  return o+'</svg>'}
 /* ---------- home ---------- */
-const TABS=[['all','All files']].concat(FOLDERS.map((f,i)=>['f'+i,f.n]),[['about','About']]);
+const PRODUCTS=[{id:'p0',n:'Fauna',folder:'Products',k:'v',g:3,src:BASE+'fauna.mp4',url:'https://sameer-gits.github.io/fauna/',sub:'Gradients and 3D icons · Live product'}];
+const TABS=[['all','All files'],['prod','Products']].concat(FOLDERS.map((f,i)=>['f'+i,f.n]),[['about','About']]);
 let cat='all',q='',viewMode='grid';
 $('tabs').innerHTML=TABS.map(t=>'<button class="tb" data-c="'+t[0]+'">'+esc(t[1])+'</button>').join('');
-$('nav').innerHTML=[['all','Recents','clock']].concat(FOLDERS.map((f,i)=>['f'+i,f.n,'folder']),[['about','About','user']]).map(t=>'<button class="nv" data-c="'+t[0]+'"><span data-i="'+t[2]+'"></span>'+esc(t[1])+'</button>').join('');icons($('nav'));
+$('nav').innerHTML=[['all','Recents','clock'],['prod','Products','folder']].concat(FOLDERS.map((f,i)=>['f'+i,f.n,'folder']),[['about','About','user']]).map(t=>'<button class="nv" data-c="'+t[0]+'"><span data-i="'+t[2]+'"></span>'+esc(t[1])+'</button>').join('');icons($('nav'));
 $('soc').innerHTML=SOCIAL.map(s=>'<a class="pill"'+(s[3]?' href="'+s[3]+'" target="_blank" rel="noopener"':'')+'><i style="background:'+s[2]+'">'+s[1]+'</i><span class="t">'+s[0]+'</span></a>').join('')+'<button class="pill" id="ht2" style="padding:0 12px"></button>';
 $('call').href='tel:'+ME.phone.replace(/-/g,'');$('call').innerHTML=CI.phone+'Call '+ME.phone;$('plan').href=mail;$('hire').href=mail;
 function renderHome(){const ql=q.toLowerCase();let h='';
+ PRODUCTS.forEach(pr=>{if((cat==='all'||cat==='prod')&&pr.n.toLowerCase().includes(ql))h+='<a class="card wide" data-url="'+pr.url+'" href="'+pr.url+'" target="_blank" rel="noopener" style="cursor:pointer;text-decoration:none;color:inherit"><div class="th m">'+content(pr)+'<div class="ov"><span>View it live <i>↗</i></span></div></div><div class="cf"><span class="fi">'+ic('playb',20)+'</span><div><b>'+esc(pr.n)+'</b><small>'+esc(pr.sub)+'</small></div><span class="ext" aria-hidden="true">Open ↗</span></div></a>'});
  ITEMS.forEach(it=>{if((cat==='all'||cat==='f'+it.fi)&&it.n.toLowerCase().includes(ql))h+='<div class="card" data-o="'+it.id+'" style="cursor:pointer"><div class="th m">'+content(it)+'</div><div class="cf"><span class="fi">'+ic(it.k==='v'?'playb':'fileb',20)+'</span><div><b>'+esc(it.n)+'</b><small>'+esc(it.folder)+'</small></div></div></div>'});
  const ab=FILES[1];if((cat==='all'||cat==='about')&&ab.n.toLowerCase().includes(ql))h+='<div class="card" data-o="about" style="cursor:pointer"><div class="th">'+thumb(ab)+'</div><div class="cf"><span class="fi">'+ic('fileb',20)+'</span><div><b>'+ab.n+'</b><small>'+ab.sub+'</small></div></div></div>';
  $('ht').textContent=cat==='all'?'Recents':TABS.find(t=>t[0]===cat)[1];
